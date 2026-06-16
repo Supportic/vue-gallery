@@ -1,0 +1,58 @@
+# https://www.compose-spec.io/
+
+x-base: &default-node
+  build:
+    context: .
+    dockerfile: .docker/service/node/Dockerfile
+    args:
+      - NODE_VER=${NODE_VER}
+      - UID=${UID}
+      - GID=${GID}
+      - UNAME=${UNAME}
+      - GNAME=${GNAME}
+    target: develop
+  image: ${PROJECT_NAME}-node:0.0.1
+  platform: linux/amd64
+  user: ${UID:-1000}
+  tty: true
+  init: true
+  working_dir: /app
+
+services:
+  node:
+    <<: *default-node
+    container_name: ${PROJECT_NAME}-node
+    # share the same networking space with the server container so both can use 'localhost' on requests
+    entrypoint: sh
+    # start or dev (restart on changes)
+    command: -c "npm run dev"
+    working_dir: /app
+    volumes:
+      - ./app/frontend:/app
+    ports:
+      # dev server
+      - 3000:3000
+      # preview server
+      - 3001:3001
+
+  server:
+    <<: *default-node
+    container_name: ${PROJECT_NAME}-node-server
+    environment:
+      PORT: 3005
+      HOST: localhost
+    hostname: localhost
+    entrypoint: sh
+    working_dir: /app
+    # start or dev (restart on changes)
+    command: -c "npm run dev"
+    volumes:
+      - ./app/backend:/app
+    ports:
+      - 3005:3005
+
+  node-run:
+    <<: *default-node
+    container_name: ${PROJECT_NAME}-node-run
+    volumes:
+      - ./app:/app

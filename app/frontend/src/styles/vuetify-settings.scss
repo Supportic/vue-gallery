@@ -1,0 +1,11 @@
+// customize vuetify sass variables here
+// will be  loaded before each of vuetify's stylesheets
+// https://vuetifyjs.com/en/features/sass-variables/#variable-api
+@use 'vuetify/settings' with (
+  // https://vuetifyjs.com/en/features/sass-variables/#disabling-color-packs
+  // $color-pack: false,
+
+  // https://vuetifyjs.com/en/features/sass-variables/#disabling-utility-classes
+  // $utilities: false,
+  $app-bar-background: green
+);
